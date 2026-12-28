@@ -13,6 +13,7 @@ This project is not merely a list; it is an archaeology of perspective. We celeb
 
 ## 🎞️ Curated Themes
 The archive is organized into high-impact thematic collections:
+- **A Christmas of Her Own**: From Christmas Eve to the New Year (holiday special).
 - **Maternal Bonds**: The origin and the odyssey.
 - **The Unruly Woman**: Not here to be liked, but to be seen.
 - **Domestic Battlegrounds**: The hidden frontlines of subtle resistance.
@@ -22,8 +23,19 @@ The archive is organized into high-impact thematic collections:
 Built with a focus on premium editorial aesthetics and smooth interactivity:
 - **Core**: Semantic HTML5 & Vanilla JavaScript.
 - **Aesthetics**: Custom Modern CSS with a focus on cinematic spacing and glassmorphism.
-- **Data**: Integrated with a local JSON registry and support for Airtable API.
+- **Data**: A static `movies.js` file, exported from Airtable.
 - **UX**: Scroll-triggered reveals, interactive modals, and responsive grid layouts.
+
+## ✏️ Updating the Films
+The site only reads `movies.js`. Change the films in one of two ways, then commit and push the new file:
+
+1. **From Airtable**: edit the `Films` table, then run the export with a read-only token. Never write the token into a file in this repository.
+   ```bash
+   AIRTABLE_TOKEN=your_token python3 scripts/sync_airtable.py
+   ```
+2. **In the browser**: open the site with `?edit` at the end of the address, make changes, click **Export movies.js**, and replace the file in this folder. Changes stay in your browser until you do this.
+
+The Airtable export overwrites `movies.js`, so changes made in the browser also need to go into Airtable if you want to keep them.
 
 ## 📬 From the Creator
 > "This space is a personal archive, a curated collection of films and moments that have shaped how I see the world. It is an invitation to look through my lens, and I hope you find something here that resonates with you."

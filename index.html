@@ -246,7 +246,11 @@
         .modal-card { background: #1A1A1A; width: 90%; max-width: 800px; height: 500px; border-radius: var(--radius-lg); border: 1px solid rgba(255,255,255,0.1); overflow: hidden; display: grid; grid-template-columns: 1fr 1.2fr; gap: 20px; padding-right: 20px; position: relative; }
         .modal-left-pane { background: transparent; display: flex; align-items: center; justify-content: center; padding: 20px 0 20px 20px; }
         .modal-card.full-width { display: block; grid-template-columns: none; height: auto; max-height: 85vh; padding-right: 0; }
-        .modal-card.full-width .modal-left-pane { display: none; }
+        .modal-card.full-width { overflow-y: auto; }
+        .modal-card.full-width .modal-left-pane, .modal-card.full-width #modalContentWrapper { display: none; }
+        .modal-card:not(.full-width) #letterContent { display: none; }
+        .modal-close { position: absolute; top: 20px; right: 20px; width: 40px; height: 40px; flex-shrink: 0; background: rgba(0,0,0,0.5); border-radius: 50%; border: none; color: #fff; font-size: 24px; cursor: pointer; display: flex; align-items: center; justify-content: center; z-index: 100; transition: 0.3s; }
+        .modal-close:hover { background: var(--gold); color: #000; transform: rotate(90deg); }
         .modal-card.full-width .modal-body { height: auto; width: 100%; display: block; }
         .modal-card.full-width .modal-scroll-area { padding: 60px 80px; }
         .modal-title { font-size: 2.8rem; color: var(--gold); margin-bottom: 10px; }
@@ -266,12 +270,41 @@
 
         @media (max-width: 768px) {
             h1 { font-size: 3rem; } h2 { font-size: 2.2rem; }
-            .directors-grid { grid-template-columns: 1fr 1fr; }
+            .hero h1 span { font-size: 2.2rem; }
+            .section-padding { padding: 80px 0; }
+            .directors-grid { margin-top: 30px; }
             .manifesto-grid { grid-template-columns: 1fr; gap: 40px; }
-            .theme-card, .theme-card:nth-child(even) { grid-template-columns: 1fr; }
-            .modal-card { grid-template-columns: 1fr; max-height: 90vh; overflow-y: auto; }
-            .modal-body { padding: 30px; }
-            .nav-links { display: none; }
+            .about-img { height: 260px; }
+            .themes-grid { gap: 30px; margin-bottom: 0; }
+            .theme-card, .theme-card:nth-child(even) { flex-direction: column; min-height: 0; }
+            .theme-img-wrapper { flex: none; min-height: 0; aspect-ratio: 16 / 10; }
+            .theme-content { flex: none; padding: 32px 24px; }
+            .theme-badge { top: 16px; left: 16px; }
+
+            /* The whole card scrolls, with the close button pinned to its corner */
+            .modal-card, .modal-card.full-width { display: flex; flex-direction: column; gap: 0; padding-right: 0; height: auto; max-height: 85vh; overflow-y: auto; }
+            .modal-close { position: sticky; top: 12px; order: -1; align-self: flex-end; margin: 12px 12px -52px 0; }
+            .modal-left-pane { padding: 20px 20px 0; position: relative; } /* Centres the arrows on the poster */
+            .modal-img { max-height: 45vh; }
+            .modal-body, .modal-scroll-area { height: auto; overflow: visible; flex-shrink: 0; }
+            .modal-scroll-area { padding: 24px; }
+            .modal-card.full-width .modal-scroll-area { padding: 64px 28px 32px; }
+            .modal-title { font-size: 2.1rem; }
+        }
+
+        /* --- Mobile menu --- */
+        .menu-toggle { display: none; width: 44px; height: 44px; margin: -8px -10px -8px 0; background: none; border: none; color: var(--text-main); cursor: pointer; align-items: center; justify-content: center; }
+        @media (max-width: 860px) {
+            .menu-toggle { display: flex; }
+            .nav-links { display: none; position: absolute; top: 100%; left: 0; right: 0; flex-direction: column; gap: 0; padding: 8px 24px 16px; background: #121212; border-bottom: 1px solid rgba(255,255,255,0.08); }
+            .menu-open .nav-links { display: flex; }
+            .nav-links a { display: block; padding: 16px 0; }
+        }
+
+        /* --- Touch screens have no hover, so show what hover would reveal --- */
+        @media (hover: none) {
+            .modal-nav-btn.prev, .modal-nav-btn.next { opacity: 1; transform: none; }
+            .movie-poster-info { opacity: 1; transform: none; }
         }
     </style>
 </head>
@@ -283,6 +316,9 @@
             <nav>
                 <div class="logo"><a href="#hero">HER GAZE</a></div>
                 <div class="nav-right">
+                    <button class="menu-toggle" aria-label="Menu" aria-expanded="false">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M3 7h18M3 12h18M3 17h18"></path></svg>
+                    </button>
                     <ul class="nav-links">
                         <li><a href="#about">Manifesto</a></li>
                         <li><a href="#themes">Themes</a></li>
@@ -329,8 +365,22 @@
             
             <div class="themes-grid">
                 <article class="theme-card reveal" style="border: 1px solid rgba(212, 175, 55, 0.2);">
+                    <div class="theme-img-wrapper" onclick="openModalByKey('theme_holiday', 'Carol')">
+                        <div class="theme-badge">Holiday Special</div>
+                        <img src="images/theme_holiday.jpg" alt="String lights out of focus on a snowy night" class="theme-img">
+                    </div>
+                    <div class="theme-content">
+                        <h3 class="theme-title" data-i18n="theme_holiday_title">A Christmas of Her Own</h3>
+                        <div class="theme-details">
+                            <p class="theme-quote" data-i18n="theme_holiday_quote">"From Christmas Eve to the New Year."</p>
+                            <p data-i18n="theme_holiday_desc">Women spending the end of the year on their own terms.</p>
+                            <button class="btn-link" onclick="openModalByKey('theme_holiday', 'Carol')" data-i18n="read_more_plus">EXPLORE RELATED FILMS +</button>
+                        </div>
+                    </div>
+                </article>
+
+                <article class="theme-card reveal">
                     <div class="theme-img-wrapper" onclick="openModalByKey('theme_special')">
-                        <div class="theme-badge">Special Focus</div>
                         <img src="images/theme_special.jpg" alt="Maternal Bonds" class="theme-img">
                     </div>
                     <div class="theme-content">
@@ -468,7 +518,7 @@
                     <img src="images/titane.jpg" alt="Titane" class="movie-poster-img">
                     <div class="movie-poster-title">Titane</div>
                 </div>
-                <a href="recommendations.html" class="movie-more-card" onclick="window.location.href='recommendations.html'">
+                <a href="recommendations.html" class="movie-more-card">
                     <div class="movie-more-icon">+</div>
                     <div class="movie-more-text" data-i18n="view_full_library">Full Library</div>
                 </a>
@@ -491,17 +541,10 @@
             <div class="footer-note" id="footer_note"></div>
             <p class="copyright" data-i18n="copyright"></p>
             
-            <!-- Admin Trigger -->
-            <div class="admin-trigger" onclick="promptAdmin()" title="Admin Mode">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="opacity: 0.3; cursor: pointer;"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
-            </div>
         </div>
     </footer>
 
     <style>
-        .admin-trigger { position: absolute; bottom: 0; right: 20px; padding: 10px; transition: opacity 0.3s; }
-        .admin-trigger:hover { opacity: 1; }
-        
         /* Admin Controls - Minimalist Style */
         .admin-controls { display: none; position: absolute; top: 12px; right: 12px; gap: 8px; z-index: 30; }
         body.is-admin .admin-controls { display: flex; }
@@ -519,6 +562,7 @@
         body.is-admin .admin-badge { display: flex; animation: slideDown 0.6s cubic-bezier(0.16, 1, 0.3, 1); }
         @keyframes slideDown { from { transform: translate(-50%, -100%); opacity: 0; } to { transform: translate(-50%, 0); opacity: 1; } }
         
+        .admin-badge-text, .admin-pill-btn { white-space: nowrap; }
         .admin-badge-text { font-family: var(--font-sans); font-size: 0.7rem; font-weight: 600; text-transform: uppercase; letter-spacing: 2px; color: var(--gold); display: flex; align-items: center; gap: 8px; }
         .admin-badge-text::before { content: ''; width: 6px; height: 6px; background: #00ff00; border-radius: 50%; box-shadow: 0 0 10px #00ff00; animation: pulse 2s infinite; }
         @keyframes pulse { 0% { opacity: 0.4; } 50% { opacity: 1; } 100% { opacity: 0.4; } }
@@ -563,17 +607,6 @@
         body.is-admin .movie-poster-card { transition: transform 0.3s cubic-bezier(0.2, 0, 0.2, 1), opacity 0.3s; cursor: grab; }
         .movie-poster-card.dragging { opacity: 0.2 !important; transform: scale(0.95); cursor: grabbing; }
     </style>
-
-    <div id="adminModal" class="admin-modal">
-        <div class="admin-modal-content">
-            <h3>Administrative Access</h3>
-            <input type="password" id="adminPw" placeholder="••••••" onkeydown="if(event.key==='Enter') checkAdminPw()">
-            <div class="admin-modal-btns">
-                <button class="btn-cancel" onclick="closeAdminModal()">Cancel</button>
-                <button class="btn-submit" onclick="checkAdminPw()">Login</button>
-            </div>
-        </div>
-    </div>
 
     <div id="deleteConfirmModal" class="admin-modal">
         <div class="admin-modal-content">
@@ -630,6 +663,11 @@
                 <label style="color: var(--gold); font-size: 0.65rem; text-transform: uppercase; letter-spacing: 1.5px; margin-bottom: 15px; display: block;">Cinema Themes</label>
                 <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
                     <label class="custom-checkbox-container">
+                        <input type="checkbox" name="movieTheme" value="theme_holiday">
+                        <span class="checkmark"></span>
+                        <span class="label-text">A Christmas of Her Own</span>
+                    </label>
+                    <label class="custom-checkbox-container">
                         <input type="checkbox" name="movieTheme" value="theme_special">
                         <span class="checkmark"></span>
                         <span class="label-text">Maternal Bonds</span>
@@ -682,18 +720,16 @@
                         <div id="modalMeta" class="modal-meta" style="display: none;">DIRECTOR • YEAR</div>
                         <p id="modalDesc" class="modal-desc">Description</p>
                     </div>
+                    <div id="letterContent" class="letter-modal-content"></div>
                 </div>
             </div>
-            <button class="modal-close" onclick="closeModalDirect()">&times;</button>
+            <button class="modal-close" aria-label="Close" onclick="closeModalDirect()">&times;</button>
         </div>
     </div>
 
+    <script src="movies.js"></script>
+    <script src="site.js"></script>
     <script>
-        // --- Airtable Configuration ---
-        const AIRTABLE_BASE_ID = 'appRgmbdpnRc7ZtdT';
-        const AIRTABLE_TABLE_NAME = 'Films';
-        const AIRTABLE_TOKEN = 'patJ6NrMkKGfsawgx.649954cbb8b1b97e139af2b02e370924781bada96823a97dec289316c00997a8';
-
         // Redundant Global State
         window.movies = [];
         var movies = window.movies;
@@ -706,6 +742,7 @@
             hero_btn: "Explore The Collection",
             manifesto_title: "The Manifesto",
             manifesto_body: "<p>This project was born from a desire for \"another truth.\"</p><p>Traditional film history is often a singular epic written by men—one where the female experience is simplified, romanticized, or erased.</p><p>This is not merely a list; it is an archaeology of perspective. I celebrate cinema that champions Her Gaze—not simply as a matter of gender, but as a revolutionary cinematic language.</p><p>Here, we reject the stereotype. We embrace the broken, the fluid, and the unruly.</p>",
+            theme_holiday_title: "A Christmas of Her Own", theme_holiday_quote: "\"From Christmas Eve to the New Year.\"", theme_holiday_desc: "Films where the holidays are more than a backdrop: a pair of gloves left on a counter, a breakfast given away, a resolution that lasts until lunch. Women spending the end of the year on their own terms.",
             theme_special_title: "Maternal Bonds", theme_special_quote: "\"The origin and the odyssey.\"", theme_special_desc: "A collection of cinematic fragments where the mother-figure lingers. It’s not always the whole story, but the echoes they leave—a shared silence, a difficult conversation, or a fleeting gesture of understanding.",
             theme_unruly_title: "The Unruly Woman", theme_unruly_quote: "\"Not here to be liked, but to be seen.\"", theme_unruly_desc: "Celebrating the messy, the difficult, and the uncompromising. These are women who refuse to fit the frame, reclaiming their right to be complex, flawed, and entirely real.",
             theme_domestic_title: "Domestic Battlegrounds", theme_domestic_quote: "\"The hidden frontlines.\"", theme_domestic_desc: "Unpacking the quiet wars fought within four walls. We look at the domestic space not as a sanctuary, but as a site of subtle resistance, revelation, and the reclaiming of self.",
@@ -773,55 +810,9 @@
             author_letter_cn: "<strong>致创作者的一封信</strong><br><br>感谢你漫步至此。<br><br>这是我迈入网页创作世界的第一步。这个项目诞生于去年十二月，但生活——或许还有这些故事背后的重量——让它一直处于一种静默的演变状态。我原本希望在母亲节那天分享它；虽然迟到了一点，但那份初衷依然如最初般坚定。<br><br>这个空间是一个私人存档，是一个由电影和瞬间组成的策展集合，它们塑造了我看待世界的方式。这不仅是一份邀请，让你透过我的镜头去观察；我也希望你在这里能找到一些能引起你共鸣的东西。<br><br>由于这仍是一个不断完善的作品，你的声音对我来说至关重要。在我继续构建和优化这个空间的过程中，任何反馈、想法或共享的电影回响，都将是我收到的最好礼物。<br><br>走进这里，多留一会儿，尽情享受这些电影吧。"
         };
 
-        // --- Local Films Data (Use this if you are opening file directly in browser) ---
-        const LOCAL_FILMS_REGISTRY = [
-            {
-                "id": "Delphine and Carole",
-                "img": "images/delphine.jpg",
-                "year": "2019",
-                "dir": "Callisto McNulty",
-                "title": "Delphine and Carole",
-                "title_cn": "德菲因与卡罗尔：反叛缪斯",
-                "desc": "In the 70s and 80s, activist Carole Roussopoulos and actress Delphine Seyrig made use of new video technologies to fight for the women's movement. Archive material documents their interventions into the events of the time."
-            },
-            {
-                "id": "orlando",
-                "img": "images/orlando.jpg",
-                "year": "1992",
-                "dir": "Sally Potter",
-                "title": "Orlando",
-                "title_cn": "奥兰多",
-                "desc": "A visual masterpiece of gender fluidity across 400 years."
-            },
-            {
-                "id": "daisies",
-                "img": "images/daisies.jpg",
-                "year": "1966",
-                "dir": "Věra Chytilová",
-                "title": "Daisies",
-                "title_cn": "雏菊",
-                "desc": "An anarchic, surrealist rebellion against societal norms."
-            }
-        ];
-
         let isAdmin = false;
-        function promptAdmin() {
-            document.getElementById('adminModal').classList.add('active');
-            document.getElementById('adminPw').focus();
-        }
-
-        function closeAdminModal() {
-            document.getElementById('adminModal').classList.remove('active');
-            document.getElementById('adminPw').value = '';
-        }
-
         function exitAdmin() {
-            isAdmin = false;
-            document.body.classList.remove('is-admin');
-            const badge = document.querySelector('.admin-badge');
-            if (badge) badge.remove();
-            renderRecommended();
-            showNotification("Exited Admin Mode. Changes saved locally.");
+            window.location.href = window.location.pathname;
         }
 
         function closeNotification() {
@@ -833,33 +824,28 @@
             document.getElementById('notificationModal').classList.add('active');
         }
 
-        function checkAdminPw() {
-            const pw = document.getElementById('adminPw').value;
-            if (pw === "619326") {
-                isAdmin = true;
-                document.body.classList.add('is-admin');
-                const badge = document.createElement('div');
-                badge.className = 'admin-badge';
-                badge.innerHTML = `
-                    <div class="admin-badge-text">Admin Mode Active</div>
-                    <div class="admin-badge-btns">
-                        <button class="admin-pill-btn primary" onclick="openFormModal()">
-                            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
-                            Add Film
-                        </button>
-                        <button class="admin-pill-btn" onclick="exitAdmin()">
-                            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"></path><polyline points="10 17 15 12 10 7"></polyline><line x1="15" y1="12" x2="3" y2="12"></line></svg>
-                            Exit & Save
-                        </button>
-                    </div>
-                `;
-                document.body.appendChild(badge);
-                renderRecommended();
-                closeAdminModal();
-            } else {
-                alert("Incorrect password.");
-                document.getElementById('adminPw').value = '';
-            }
+        function enterAdmin() {
+            isAdmin = true;
+            document.body.classList.add('is-admin');
+            const badge = document.createElement('div');
+            badge.className = 'admin-badge';
+            badge.innerHTML = `
+                <div class="admin-badge-text">Admin Mode Active</div>
+                <div class="admin-badge-btns">
+                    <button class="admin-pill-btn primary" onclick="openFormModal()">
+                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+                        Add Film
+                    </button>
+                    <button class="admin-pill-btn" onclick="exportMovies()">Export movies.js</button>
+                    <button class="admin-pill-btn" onclick="discardEdits()">Discard Edits</button>
+                    <button class="admin-pill-btn" onclick="exitAdmin()">
+                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"></path><polyline points="10 17 15 12 10 7"></polyline><line x1="15" y1="12" x2="3" y2="12"></line></svg>
+                        Exit
+                    </button>
+                </div>
+            `;
+            document.body.appendChild(badge);
+            renderRecommended();
         }
 
         let movieToDeleteId = null;
@@ -906,7 +892,9 @@
 
         function saveMovie() {
             const editId = document.getElementById('editMovieId').value;
+            const existing = movies.find(m => m.id === editId);
             const movieData = {
+                ...(existing || { isRecommended: true }),
                 id: editId || 'custom-' + Date.now(),
                 title: document.getElementById('newTitle').value || 'Untitled',
                 title_cn: document.getElementById('newTitleCn').value || '',
@@ -932,6 +920,7 @@
             }
             
             localStorage.setItem('customMovies', JSON.stringify(customMovies));
+            window.allMovies = loadLibrary();
             renderRecommended();
             closeFormModal();
             showNotification(editId ? "Entry updated successfully!" : "New entry added successfully!");
@@ -950,7 +939,7 @@
             }
             
             const targetId = movieToDeleteId;
-            const card = document.querySelector(`.movie-poster-card[data-id="${targetId}"]`);
+            const card = document.querySelector(`.movie-poster-card[data-id="${CSS.escape(targetId)}"]`);
             
             closeDeleteModal();
 
@@ -1042,15 +1031,15 @@
 
         function moveMovie(e, id, direction) {
             e.stopPropagation();
-            const index = movies.findIndex(m => m.id === id);
-            if (index === -1) return;
-            const newIndex = direction === 'left' ? index - 1 : index + 1;
-            if (newIndex < 0 || newIndex >= movies.length) return;
-            
-            // Reordering logic
-            const temp = movies[index];
-            movies[index] = movies[newIndex];
-            movies[newIndex] = temp;
+            // Swap with the neighbour on screen; the next film in `movies` may not be shown here
+            const shown = getRecommended();
+            const position = shown.findIndex(m => m.id === id);
+            const neighbour = shown[position + (direction === 'left' ? -1 : 1)];
+            if (position === -1 || !neighbour) return;
+
+            const from = movies.indexOf(shown[position]);
+            const to = movies.indexOf(neighbour);
+            [movies[from], movies[to]] = [movies[to], movies[from]];
             
             localStorage.setItem('recommendedOrder', JSON.stringify(movies.map(m => m.id)));
             
@@ -1070,91 +1059,11 @@
             }
         }
 
-        async function init() {
-            let allMovies = []; // Start with empty list to only show Airtable movies
-
-            // 1. Fetch ALL from Airtable with pagination
-            try {
-                let offset = '';
-                const encodedTable = encodeURIComponent(AIRTABLE_TABLE_NAME);
-                const baseUrl = `https://api.airtable.com/v0/${AIRTABLE_BASE_ID}/${encodedTable}?sort%5B0%5D%5Bfield%5D=Release+Year&sort%5B0%5D%5Bdirection%5D=desc`;
-                
-                do {
-                    const paginatedUrl = `${baseUrl}${offset ? `&offset=${offset}` : ''}`;
-                    const response = await fetch(paginatedUrl, {
-                        headers: { Authorization: `Bearer ${AIRTABLE_TOKEN}` }
-                    });
-                    
-                    if (response.ok) {
-                        const data = await response.json();
-                        if (data.records) {
-                            const cloudItems = data.records.map(record => {
-                                const rawThemes = record.fields['Themes'];
-                                let parsedThemes = [];
-                                if (Array.isArray(rawThemes)) parsedThemes = rawThemes;
-                                else if (rawThemes) parsedThemes = rawThemes.split(',').map(t => t.trim());
-
-                                return {
-                                    id: record.fields['Movie ID'] || record.id,
-                                    title: record.fields['Movie Title'] || 'Untitled',
-                                    title_cn: record.fields['Title CN'] || '',
-                                    img: record.fields['Image URL'] || '',
-                                    year: record.fields['Release Year'] || '',
-                                    dir: record.fields['Director'] || '',
-                                    desc: record.fields['Description'] || '',
-                                    themes: parsedThemes,
-                                    isRecommended: record.fields['isRecommended'] === true || record.fields['isRecommended'] === "true"
-                                };
-                            });
-                            allMovies = [...allMovies, ...cloudItems];
-                        }
-                        offset = data.offset || '';
-                    } else { offset = ''; }
-                } while (offset);
-            } catch (error) { console.error("Airtable sync error:", error); }
-
-            // 3. Final Merge & Deduplication
-            const movieMap = new Map();
-            const customMovies = JSON.parse(localStorage.getItem('customMovies') || '[]');
-            
-            // Add all gathered movies to map (cloud wins on same ID)
-            allMovies.forEach(m => movieMap.set(m.id || m.title, m));
-            // Add custom local storage edits
-            customMovies.forEach(m => movieMap.set(m.id, m));
-            
-            movies = Array.from(movieMap.values());
-            window.movies = movies;
-            window.allMovies = movies;
-            
-            // 4. Apply Blacklist
-            const deleted = JSON.parse(localStorage.getItem('deletedRecommended') || '[]');
-            movies = movies.filter(m => !deleted.includes(m.id));
-            
-            // 5. Apply Blacklist (Hide from Homepage, but keep in Library)
-            movies = movies.filter(m => !deleted.includes(m.id));
-
-            // 6. Apply saved order
-            const savedOrder = localStorage.getItem('recommendedOrder');
-            if (savedOrder) {
-                const orderIds = JSON.parse(savedOrder);
-                movies.sort((a, b) => {
-                    const idxA = orderIds.indexOf(a.id);
-                    const idxB = orderIds.indexOf(b.id);
-                    if (idxA === -1 && idxB === -1) return 0;
-                    if (idxA === -1) return 1;
-                    if (idxB === -1) return -1;
-                    return idxA - idxB;
-                });
-            }
-
-            // 7. De-duplicate based on ID
-            const uniqueMap = new Map();
-            movies.forEach(m => {
-                if (!uniqueMap.has(m.id)) uniqueMap.set(m.id, m);
-            });
-            movies = Array.from(uniqueMap.values());
-
+        function init() {
+            window.allMovies = loadLibrary();
+            movies = loadHomepage();
             updateContent();
+            if (EDIT_MODE) enterAdmin();
         }
 
         function updateContent() {
@@ -1173,6 +1082,12 @@
             renderRecommended();
         }
 
+        // Films marked as recommended, or the latest 12 when none are
+        function getRecommended() {
+            const recommended = movies.filter(m => m.isRecommended);
+            return recommended.length ? recommended : movies.slice(0, 12);
+        }
+
         function renderRecommended() {
             const container = document.getElementById('recommendedContainer');
             if (!container || movies.length === 0) return;
@@ -1180,11 +1095,7 @@
             const moreCard = container.querySelector('.movie-more-card');
             container.innerHTML = '';
             
-            // Show Airtable-selected recommendations, or fallback to latest 12
-            let recMovies = movies.filter(m => m.isRecommended);
-            if (recMovies.length === 0) recMovies = movies.slice(0, 12);
-
-            recMovies.forEach((m, idx) => {
+            getRecommended().forEach((m, idx) => {
                 const card = document.createElement('div');
                 card.className = 'movie-poster-card';
                 card.setAttribute('data-id', m.id); // For surgical DOM updates
@@ -1205,6 +1116,7 @@
                 }
 
                 const themeLabels = {
+                    'theme_holiday': 'Holidays',
                     'theme_special': 'Maternal Bonds',
                     'theme_unruly': 'Unruly Woman',
                     'theme_domestic': 'Domestic',
@@ -1214,14 +1126,14 @@
 
                 card.innerHTML = `
                     ${isAdmin ? `
-                    <div class="admin-delete-btn" onclick="deleteMovie(event, '${m.id}')" title="Remove from Recommended">
+                    <div class="admin-delete-btn" onclick="deleteMovie(event, this.closest('[data-id]').dataset.id)" title="Remove from Recommended">
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
                     </div>
                     <div class="admin-controls">
-                        <button class="admin-btn" onclick="moveMovie(event, '${m.id}', 'left')">
+                        <button class="admin-btn" onclick="moveMovie(event, this.closest('[data-id]').dataset.id, 'left')">
                             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>
                         </button>
-                        <button class="admin-btn" onclick="moveMovie(event, '${m.id}', 'right')">
+                        <button class="admin-btn" onclick="moveMovie(event, this.closest('[data-id]').dataset.id, 'right')">
                             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
                         </button>
                     </div>` : ''}
@@ -1389,6 +1301,8 @@
             const wrapper = document.getElementById('modalContentWrapper');
             const modalImg = document.getElementById('modalImg');
             
+            document.querySelector('.modal-card').classList.remove('full-width');
+
             // Apply fade-out to BOTH image and text
             wrapper.style.opacity = '0';
             wrapper.style.transform = 'translateY(10px)';
@@ -1419,8 +1333,8 @@
                 modalImg.style.opacity = '1';
                 
                 // Reset scroll position to top
-                const scrollArea = document.querySelector('.modal-scroll-area');
-                if (scrollArea) scrollArea.scrollTop = 0;
+                document.querySelector('.modal-scroll-area').scrollTop = 0;
+                document.querySelector('.modal-card').scrollTop = 0;
             }, 200);
         }
 
@@ -1466,6 +1380,7 @@
 
             // 3. Cleanup after animation
             setTimeout(() => {
+                if (modal.classList.contains('active')) return; // Reopened during the animation
                 const modalImg = document.getElementById('modalImg');
                 if (modalImg) {
                     modalImg.src = "";
@@ -1556,25 +1471,22 @@
                 const modal = document.getElementById('modalOverlay');
                 if (!modal.classList.contains('active')) return;
                 
+                if (e.key === 'Escape') closeModalDirect();
+                if (modal.querySelector('.modal-card').classList.contains('full-width')) return; // Letter
                 if (e.key === 'ArrowRight') nextThemeItem(e);
                 if (e.key === 'ArrowLeft') prevThemeItem(e);
-                if (e.key === 'Escape') closeModalDirect();
             });
         });
 
         function openAuthorLetter() {
             const modal = document.getElementById('modalOverlay');
             const card = modal.querySelector('.modal-card');
-            const wrapper = document.getElementById('modalContentWrapper');
-            
+
+            document.getElementById('letterContent').innerHTML = translations.author_letter_en;
             card.classList.add('full-width');
+            card.scrollTop = 0;
             modal.classList.add('active');
             document.body.style.overflow = 'hidden';
-            wrapper.innerHTML = `
-                <div class="letter-modal-content">
-                    <div id="letterBody">${translations.author_letter_en}</div>
-                </div>
-            `;
         }
 
 
