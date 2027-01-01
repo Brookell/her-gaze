@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>加一部电影 | HER GAZE</title>
+    <meta name="robots" content="noindex">
+    <!-- This page can hold a key to the repository, so it only runs its own scripts and only talks to these addresses -->
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://api.github.com https://brookell.github.io https://www.wikidata.org; base-uri 'none'; form-action 'none'">
+    <meta name="referrer" content="no-referrer">
+    <meta name="theme-color" content="#1f0b11">
+    <link rel="icon" href="favicon.svg" type="image/svg+xml">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="style.css">
+    <script src="movies.js" defer></script>
+    <script src="site.js" defer></script>
+    <script src="add.js" defer></script>
+</head>
+<body class="add">
+    <header class="is-clear">
+        <nav class="main" aria-label="步骤">
+            <a class="logo" href="index.html" aria-label="HER GAZE，回到网站">HER GAZE</a>
+            <ol class="add-steps">
+                <li><button type="button" data-go="poster">海报</button></li>
+                <li><button type="button" data-go="film">影片</button></li>
+                <li><button type="button" data-go="place">位置</button></li>
+                <li><button type="button" data-go="publish">发布</button></li>
+            </ol>
+        </nav>
+    </header>
+
+    <main class="viewer-film">
+        <label class="add-frame">
+            <input type="file" accept="image/*" id="posterFile">
+            <span class="add-empty"><span class="with-mouse">把图片拖到这里，或点一下选择</span><span class="with-touch">点一下，从相册里选</span></span>
+            <img alt="这部电影的海报" hidden>
+        </label>
+
+        <form id="film" novalidate autocomplete="off">
+            <section data-step="poster">
+                <h1>先放一张海报</h1>
+                <p class="with-mouse">网上看到的也行：右键复制图片，回到这里粘贴。</p>
+                <p class="add-note" id="posterNote" role="status"></p>
+                <div class="add-actions" id="posterActions" hidden>
+                    <button type="button" class="add-go" data-go="film">下一步</button>
+                    <button type="button" class="link" id="startOver">清空重来</button>
+                </div>
+            </section>
+
+            <section data-step="film" hidden>
+                <h1 class="visually-hidden">填写影片</h1>
+                <div class="add-field add-title">
+                    <label for="title">英文片名</label>
+                    <div class="add-lookup">
+                        <textarea id="title" rows="1" required aria-describedby="titleHint titleError"></textarea>
+                        <ul class="add-found" id="found" aria-label="找到的电影"></ul>
+                    </div>
+                    <p class="add-hint" id="titleHint">写中文名也能查到。选中一部，导演和年份会自动填好。</p>
+                    <p class="add-error" id="titleError"></p>
+                </div>
+                <div class="add-field">
+                    <label for="titleCn">中文片名</label>
+                    <input id="titleCn">
+                </div>
+                <div class="add-pair">
+                    <div class="add-field">
+                        <label for="dir">导演</label>
+                        <input id="dir" required aria-describedby="dirError">
+                        <p class="add-error" id="dirError"></p>
+                    </div>
+                    <div class="add-field">
+                        <label for="year">年份</label>
+                        <input id="year" inputmode="numeric" maxlength="4" required aria-describedby="yearError">
+                        <p class="add-error" id="yearError"></p>
+                    </div>
+                </div>
+                <div class="add-field">
+                    <label for="desc">英文简介</label>
+                    <textarea id="desc" rows="3"></textarea>
+                </div>
+                <div class="add-actions"><button type="submit" class="add-go">下一步</button></div>
+            </section>
+
+            <section data-step="place" hidden>
+                <h1>放在哪里？</h1>
+                <p>每部电影都会进片库。主题可以选几个，也可以不选。</p>
+                <fieldset class="add-themes">
+                    <legend class="visually-hidden">主题</legend>
+                    <label style="--ratio: 0.674"><input type="checkbox" name="theme" value="theme_holiday"><span class="print"><img src="images/carol.jpg" alt=""></span><b lang="en">A Christmas of Her Own</b></label>
+                    <label style="--ratio: 1.865"><input type="checkbox" name="theme" value="theme_special"><span class="print"><img src="images/theme_special.jpg" alt=""></span><b lang="en">Maternal Bonds</b></label>
+                    <label style="--ratio: 1.779"><input type="checkbox" name="theme" value="theme_unruly"><span class="print"><img src="images/theme_unruly.jpg" alt=""></span><b lang="en">The Unruly Woman</b></label>
+                    <label style="--ratio: 1.378"><input type="checkbox" name="theme" value="theme_domestic"><span class="print"><img src="images/theme_domestic.jpg" alt=""></span><b lang="en">Domestic Battlegrounds</b></label>
+                    <label style="--ratio: 1.656"><input type="checkbox" name="theme" value="theme_body"><span class="print"><img src="images/theme_body.jpg" alt=""></span><b lang="en">Reclaiming the Body</b></label>
+                </fieldset>
+                <label class="add-switch"><input type="checkbox" id="onHomepage"><span>也放在首页推荐的第一个</span></label>
+                <div class="add-actions"><button type="submit" class="add-go">下一步</button></div>
+            </section>
+
+            <section data-step="publish" class="viewer-text" hidden>
+                <div data-view="ready">
+                    <h1 id="showTitle" lang="en"></h1>
+                    <p class="viewer-cn" id="showTitleCn"></p>
+                    <p class="viewer-meta" id="showCredit" lang="en"></p>
+                    <p class="viewer-desc" id="showDesc" lang="en"></p>
+                    <p class="viewer-themes" id="showPlaces"></p>
+                    <p class="add-error" id="publishError" role="alert"></p>
+                    <div class="add-actions">
+                        <button type="submit" class="add-go" id="publishButton">发布到网站</button>
+                        <button type="button" class="link" id="forgetKey" hidden>断开 GitHub</button>
+                    </div>
+                </div>
+
+                <div data-view="connect" hidden>
+                    <h1>连接 GitHub</h1>
+                    <p>只需要做一次，以后点一下就能发布。</p>
+                    <ol class="add-list">
+                        <li><a class="link" id="keyPage" target="_blank" rel="noopener">打开 GitHub 的钥匙页面</a>，内容已经替你填好。</li>
+                        <li>在 Repository access 里选 <span lang="en">Only select repositories</span>，再选 her-gaze。</li>
+                        <li>拉到最下面点 <span lang="en">Generate token</span>，复制那一串字，粘贴到这里。</li>
+                    </ol>
+                    <div class="add-field">
+                        <label for="key">钥匙（token）</label>
+                        <input id="key" type="password" autocomplete="off" spellcheck="false" aria-describedby="keyError">
+                        <p class="add-error" id="keyError" role="alert"></p>
+                    </div>
+                    <label class="add-switch"><input type="checkbox" id="rememberKey" checked><span>在这个浏览器里记住</span></label>
+                    <p class="add-note">钥匙只会发给 GitHub，不会写进网站。别人的电脑上不要勾选记住。</p>
+                    <div class="add-actions">
+                        <button type="submit" class="add-go">连接并发布</button>
+                        <button type="button" class="link" data-view-go="byHand">不用钥匙，自己上传</button>
+                    </div>
+                </div>
+
+                <div data-view="byHand" hidden>
+                    <h1>上传两个文件</h1>
+                    <ol class="add-list">
+                        <li><button type="button" class="link" id="savePoster">下载海报</button>，拖进 <a class="link" href="https://github.com/Brookell/her-gaze/upload/main/images" target="_blank" rel="noopener">images 文件夹</a>，点 <span lang="en">Commit changes</span>。</li>
+                        <li><button type="button" class="link" id="saveMovies">下载 movies.js</button>，拖进 <a class="link" href="https://github.com/Brookell/her-gaze/upload/main" target="_blank" rel="noopener">网站根目录</a>，点 <span lang="en">Commit changes</span>。</li>
+                    </ol>
+                    <p class="add-note">不要改文件名。两个都传完，过几分钟网站就会更新。</p>
+                    <p class="add-error" id="byHandError" role="alert"></p>
+                    <div class="add-actions">
+                        <button type="button" class="add-go" id="byHandDone">都传好了</button>
+                        <button type="button" class="link" data-view-go="connect">改用一键发布</button>
+                    </div>
+                </div>
+
+                <div data-view="done" hidden>
+                    <h1>发布好了</h1>
+                    <p id="doneText" role="status"></p>
+                    <div class="add-actions">
+                        <button type="button" class="add-go" id="another">再加一部</button>
+                        <a class="link" id="seeIt" href="https://brookell.github.io/her-gaze/recommendations.html">去片库看看</a>
+                    </div>
+                </div>
+            </section>
+        </form>
+    </main>
+</body>
+</html>
